@@ -50,6 +50,7 @@ for entry in entries:
             errors.append(f"{entry.name} ссылается на отсутствующий {asset}")
 
 required = [
+    OVERLAY / "www/xiaoqiang/web/css/layout.css",
     OVERLAY / "www/static/js/manifest.6852692a66908daf7a55.js",
     OVERLAY / "www/static/js/main.7a365016a11525facf1b.js",
     OVERLAY / "www/static/js/init.69d3c3412093717fdb4b.js",

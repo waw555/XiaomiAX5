@@ -25,7 +25,7 @@ original_file() {
 while IFS=' ' read -r kind path; do
     case "$path" in
         *..*|*[!A-Za-z0-9_./-]*) fail "$path" ;;
-        www/*.html|www/static/js/*.js|usr/lib/lua/luci/view/*.htm|usr/lib/lua/luci/view/*.html) ;;
+        www/*.html|www/xiaoqiang/web/css/layout.css|www/static/js/*.js|usr/lib/lua/luci/view/*.htm|usr/lib/lua/luci/view/*.html) ;;
         *) fail "Вне интерфейса $path" ;;
     esac
     parent=${path%/*}
