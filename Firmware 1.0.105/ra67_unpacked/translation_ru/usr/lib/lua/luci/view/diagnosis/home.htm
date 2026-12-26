@@ -74,7 +74,7 @@ local routerSrc = resource.."/web/img/topograph/".."router_"..hardware.."_".. co
         </div>
     </div>
     <div id="ft">
-        <p><%:Версия прошивки%>: MiWiFi <%=romChannel%> <%=romVersion%>&nbsp;&nbsp;&nbsp;&nbsp;<%:MAC адрес%>: <%=macdefault%></p>
+        <p><%:Версия прошивки%>: MiWiFi <%=romChannel%> <%=romVersion == "1.0.105" and "1.0.105.RU.01" or romVersion%>&nbsp;&nbsp;&nbsp;&nbsp;<%:MAC адрес%>: <%=macdefault%></p>
         <p>&copy; 2020 <%:Redmi Xiaomi AX5%> <span class="split">|</span> <a href="http://miwifi.com" target="_blank"><%:Панель управления%></a></p>
     </div>
 </div>

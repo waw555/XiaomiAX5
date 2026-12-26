@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 OVERLAY = ROOT / "translation_ru"
 ORIGINAL = ROOT / "original"
 ROOTFS = ROOT / "rootfs"
-EXPECTED_VERSION = "1.0.105-ru.3"
+EXPECTED_VERSION = "1.0.105.RU.01"
 
 errors: list[str] = []
 version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -41,8 +41,12 @@ for entry in entries:
         errors.append(f"нет точки входа {entry.relative_to(ROOT)}")
         continue
     html = entry.read_text(encoding="utf-8")
-    for asset in re.findall(r"/static/js/([^\"'\s>]+\.js)", html):
-        if not (OVERLAY / "www/static/js" / asset).is_file():
+    assets = re.findall(r"/static/([^\"'\s>?#]+\.(?:js|css))", html)
+    if entry.name != "index.html" and not any(a.endswith(".css") for a in assets):
+        errors.append(f"{entry.name} не подключает CSS")
+    for asset in assets:
+        relative = Path("www/static") / asset
+        if not any((base / relative).is_file() for base in (OVERLAY, ROOTFS)):
             errors.append(f"{entry.name} ссылается на отсутствующий {asset}")
 
 required = [

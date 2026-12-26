@@ -266,7 +266,7 @@ $.sub( 'upgrade:check', function() {
         mainMeshVersion;
 
     $( '#upgradeinfo' ).html( tplChecking.tmpl( {
-        romVersion: '<em class="em"><%=romVersion%></em>',
+        romVersion: '<em class="em"><%=romVersion == "1.0.105" and "1.0.105.RU.01" or romVersion%></em>',
         ret: '<%:Выполняется поиск новых версий...%>'
     } ) );
 
@@ -337,7 +337,7 @@ $.sub( 'upgrade:check', function() {
                 $( '.logs' ).show();
             } else {
                 $( '#upgradeinfo,.upgradeinfo' ).html( tplChecking.tmpl( {
-                    romVersion: '<em class="em"><%=romVersion%></em>',
+                    romVersion: '<em class="em"><%=romVersion == "1.0.105" and "1.0.105.RU.01" or romVersion%></em>',
                     ret: '<%:Установлена самая последняя версия прошивки.%>'
                 } ) );
                 $(".hasnewver").hide();
@@ -357,7 +357,7 @@ $.sub( 'upgrade:check', function() {
             }
         } else {
             $( '#upgradeinfo,.upgradeinfo' ).html( tplChecking.tmpl( {
-                romVersion: '<em class="em"><%=romVersion%></em>',
+                romVersion: '<em class="em"><%=romVersion == "1.0.105" and "1.0.105.RU.01" or romVersion%></em>',
                 ret: '<%:Не удалось связаться с сервером обновлений.%>'
             } ) );
         }

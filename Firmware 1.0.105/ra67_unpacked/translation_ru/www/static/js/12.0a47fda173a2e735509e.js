@@ -282,7 +282,7 @@ webpackJsonp([12], {
                         staticClass: "name"
                     }, [t._v("\n          Версия прошивки\n        ")]), t._v(" "), s("div", {
                         staticClass: "desp"
-                    }, [t._v("\n          " + t._s(t.routerInfo.ROMversion) + "\n        ")])]), t._v(" "), s("li", [s("div", {
+                    }, [t._v("\n          " + t._s(t.routerInfo.ROMversion === "1.0.105" ? "1.0.105.RU.01" : t.routerInfo.ROMversion) + "\n        ")])]), t._v(" "), s("li", [s("div", {
                         staticClass: "name"
                     }, [t._v("\n          Время работы\n        ")]), t._v(" "), s("div", {
                         staticClass: "desp"

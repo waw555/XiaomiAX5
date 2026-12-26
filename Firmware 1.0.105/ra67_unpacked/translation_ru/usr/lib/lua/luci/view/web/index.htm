@@ -788,7 +788,7 @@ $.sub('status:newget', function(){
                             $('#routermodel').text(mapModel[res.hardware.platform] + '('+ res.hardware.platform +')');
                         }
 
-                        $('#routerversion').text('MiWiFi ' + mapChannel[res.hardware.channel] + ' ' + res.hardware.version);
+                        $('#routerversion').text('MiWiFi ' + mapChannel[res.hardware.channel] + ' ' + (res.hardware.version === '1.0.105' ? '1.0.105.RU.01' : res.hardware.version));
                         $('#routermac').text(res.hardware.mac);
                         $('#routersn').text(res.hardware.sn);
                         $('.devcountonline1').text(res.count);
@@ -875,7 +875,7 @@ $.sub('status:get', function(){
             $('#routermodel').text(mapModel[res.hardware.platform] + '('+ res.hardware.platform +')');
         }
         // $('#routermodel').text(mapModel[data.platform] + '('+ data.platform +')');
-        $('#routerversion').text('MiWiFi ' + mapChannel[data.channel] + ' ' + data.version);
+        $('#routerversion').text('MiWiFi ' + mapChannel[data.channel] + ' ' + (data.version === '1.0.105' ? '1.0.105.RU.01' : data.version));
         $('#routermac').text(data.mac);
         $('#routersn').text(data.sn);
     }
