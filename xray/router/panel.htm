@@ -14,8 +14,17 @@ local xrstate = io.open("/tmp/ax5x/status")
 local xrstatus = xrstate and xrstate:read("*l") or "Остановлен"
 if xrstate then xrstate:close() end
 %>
+<div id="ax5tabs" role="tablist" aria-label="Настройки VPN" hidden>
+    <button type="button" role="tab" id="ax5tab-xray" aria-controls="ax5x">Xray VPN</button>
+    <button type="button" role="tab" id="ax5tab-stock" aria-controls="ax5stock">Стандартный VPN</button>
+</div>
 <section id="ax5x">
 <style>
+#ax5tabs:not([hidden]){display:flex;gap:32px;padding:0 48px;background:white;border-bottom:1px solid #dfe7ef;border-radius:10px 10px 0 0}
+#ax5tabs button{background:transparent;color:#53687d;font:18px/1.4 Arial;padding:18px 4px 15px;border:0;border-bottom:3px solid transparent;cursor:pointer}
+#ax5tabs button[aria-selected=true]{color:#1274c6;border-color:#1681db}
+#ax5tabs button:focus-visible{outline:2px solid #1681db;outline-offset:-4px}
+#ax5x[hidden],#ax5stock[hidden],#ax5tabs[hidden]{display:none!important}
 #ax5x{background:white;border-radius:10px;margin-bottom:16px;padding:26px 48px;color:#234;font:15px/1.5 Arial}
 #ax5x h2{color:#147acc;font:24px Arial;margin-bottom:12px}
 #ax5x select,#ax5x textarea{border:1px solid #b5c9da;border-radius:5px;padding:9px;margin:6px 12px 12px 0;max-width:480px}
@@ -47,6 +56,38 @@ if xrstate then xrstate:close() end
 <p id="ax5note">Загрузка списка устройств…</p>
 <button type="submit">Применить</button>
 </form>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const nav=document.getElementById('ax5tabs');
+    const panels=[document.getElementById('ax5x'),document.querySelector('#bd > .mod-set.mod-vpn')];
+    if(!panels[1])return;
+    const tabs=nav.querySelectorAll('[role=tab]');
+    function select(index){
+        tabs.forEach((tab,i)=>{
+            const active=i===index;
+            tab.setAttribute('aria-selected',String(active));
+            tab.tabIndex=active?0:-1;
+            panels[i].hidden=!active;
+        });
+    }
+    tabs.forEach((tab,i)=>{
+        const panel=panels[i];
+        panel.id=tab.getAttribute('aria-controls');
+        panel.setAttribute('role','tabpanel');
+        panel.setAttribute('aria-labelledby',tab.id);
+        tab.onclick=()=>select(i);
+        tab.onkeydown=e=>{
+            if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+            e.preventDefault();
+            const j=e.key==='Home'?0:e.key==='End'?1:1-i;
+            select(j);
+            tabs[j].focus();
+        };
+    });
+    select(0);
+    nav.hidden=false;
+});
+</script>
 <script>
 (function(){
 const form=document.getElementById('ax5form'), mode=document.getElementById('ax5mode'),

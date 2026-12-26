@@ -10,7 +10,20 @@ hash() { openssl dgst -sha256 "$1" | awk '{print $NF}'; }
 grep -q "option HARDWARE 'RA67'" /usr/share/xiaoqiang/xiaoqiang_version &&
 grep -q "option ROM '1.0.105'" /usr/share/xiaoqiang/xiaoqiang_version || fail 'Только RA67 1.0.105'
 [ "$(id -u)" = 0 ] || fail 'Нужен root'
+build_page() {
+    cp -p "$1" "$2"
+    sed '/<div id="bd">/r panel.htm' "$1" > "$2"
+    grep -q 'id="ax5tabs"' "$2" && grep -q 'id="ax5form"' "$2" || fail 'Ошибка шаблона'
+}
 case ${1:-check} in
+tabs)
+    cmp -s "$dir/page" "$page" || fail 'Модуль отсутствует или страница изменена'
+    [ "$(hash "$dir/previous")" = 4ddac6a5248836d1498a7280f442177d93bc4a7ec713ab378112fd48b307a33a ] || fail 'Проверьте резервную копию'
+    build_page "$dir/previous" "$dir/page.new"
+    cp -p "$dir/page.new" "$page.ax5x"
+    mv "$page.ax5x" "$page"
+    mv "$dir/page.new" "$dir/page"
+    echo OK; exit 0 ;;
 remove)
     [ -s "$dir/previous" ] && [ -s "$dir/page" ] || fail 'Нет резервной копии'
     cmp -s "$dir/page" "$page" || cmp -s "$dir/previous" "$page" || fail 'Страница изменена'
@@ -34,7 +47,7 @@ update)
     cp nodes.json "$dir/nodes.tmp" && chmod 600 "$dir/nodes.tmp" && mv "$dir/nodes.tmp" "$dir/nodes.json"
     echo OK; exit 0 ;;
 check|install) ;;
-*) fail 'check | install | update | remove' ;;
+*) fail 'check | install | tabs | update | remove' ;;
 esac
 [ ! -e "$dir" ] && [ ! -e "$svc" ] || fail 'Модуль уже установлен'
 [ "$(hash "$page")" = 4ddac6a5248836d1498a7280f442177d93bc4a7ec713ab378112fd48b307a33a ] || fail 'Требуется страница VPN из RU.01'
@@ -53,9 +66,7 @@ if iptables -t nat -S AX5X_WEB >/dev/null 2>&1 || iptables -S AX5X_IN >/dev/null
 lua -e 'local t=require("cjson").decode(io.open("nodes.json"):read("*a")); assert(#t>0 and t[1].outbound.protocol=="vless")'
 stage=$(mktemp -d /etc/ax5-stage.XXXXXX)
 cp -p "$page" "$stage/previous"
-cp -p "$page" "$stage/page"
-sed '/<div id="bd">/r panel.htm' "$page" > "$stage/page"
-grep -q 'id="ax5form"' "$stage/page" || fail 'Ошибка шаблона'
+build_page "$page" "$stage/page"
 cp policy.lua render.lua watch.sh nodes.json xray.gz "$stage/"
 chmod 600 "$stage/nodes.json"
 printf '"%s"\n' "$(cat /proc/sys/kernel/random/uuid)" > "$stage/token.json"
