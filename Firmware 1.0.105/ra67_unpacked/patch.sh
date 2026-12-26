@@ -36,6 +36,8 @@ while IFS=' ' read -r kind path; do
     dst="$root/$path"
     [ -s "translation_ru/$path" ] || fail "Нет перевода $path"
     [ ! -L "$dst" ] || fail "Ссылка $path"
+    if [ "$path" = usr/lib/lua/luci/view/web/setting/wifi.htm ] &&
+        cmp -s previous-wifi.htm "$dst"; then continue; fi
     case "$kind" in
         replace) [ -s "original/$path" ] || fail "Нет оригинала $path"
                  original_file

@@ -1101,7 +1101,12 @@ local hardware = string.lower( XQSysUtil.getHardware() )
                         $.pub( 'wifi:success' );
                     } else {
                         if ( rsp.code !== 401) {
-                            var msg = StringH.encode4Html( rsp.msg );
+                            var message = rsp.msg;
+                            if (!message || /^\s*操作失败[。！!]?\s*$/.test(message)) {
+                                message = on ? 'Не удалось включить поиск устройств Xiaomi.'
+                                             : 'Не удалось выключить поиск устройств Xiaomi.';
+                            }
+                            var msg = StringH.encode4Html(message);
                             $.alert( msg ).lock();
                         }
                     }

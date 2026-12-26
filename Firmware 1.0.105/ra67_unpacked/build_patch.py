@@ -14,6 +14,9 @@ paths = sorted(p.relative_to(overlay) for p in overlay.rglob("*") if p.is_file()
 files = ["VERSION", "patch.sh", "TRANSLATION_RU.md"]
 footer = "usr/lib/lua/luci/view/web/inc/footer.htm"
 files.append("xqrepack.htm")
+# Allow an in-place update from the exact previous RU.01 Wi-Fi template.
+wifi = overlay / "usr/lib/lua/luci/view/web/setting/wifi.htm"
+files.append("previous-wifi.htm")
 manifest = []
 for path in paths:
     replace = (base / "original" / path).is_file()
@@ -26,6 +29,12 @@ with tarfile.open(base / f"{name}.tar.gz", "w:gz", format=tarfile.GNU_FORMAT) as
     for member in files + ["files.txt"]:
         if member == "files.txt":
             data = "".join(manifest).encode()
+        elif member == "previous-wifi.htm":
+            text = wifi.read_text(encoding="utf-8")
+            start = text.index("var message = rsp.msg;", text.index('"miscan_switch"'))
+            end = text.index("var msg = StringH.encode4Html(message);", start)
+            data = (text[:start] + "var msg = StringH.encode4Html( rsp.msg );"
+                    + text[text.index("\n", end):]).encode()
         elif member == "xqrepack.htm":
             data = (base / "original" / footer).read_bytes().replace(
                 b"<%=romVersion%> ", b"<%=romVersion%> xqrepack ", 1)
