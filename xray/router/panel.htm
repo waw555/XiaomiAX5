@@ -1,0 +1,82 @@
+<%
+local xr = dofile("/etc/ax5x/policy.lua")
+local xrnodes = xr.read("nodes.json") or {}
+local xrtoken = xr.read("token.json")
+local xrsaved
+if luci.http.getenv("REQUEST_METHOD")=="POST" and luci.http.formvalue("ax5policy") then
+    if type(xrtoken)=="string" and luci.http.formvalue("ax5token")==xrtoken then
+        xrsaved = pcall(xr.save,luci.http.formvalue("ax5policy"),xrnodes)
+    else xrsaved=false end
+end
+local xrcfg = xr.read("policy.json") or {mode="off"}
+local function xrhtml(s) return (tostring(s):gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;"):gsub('"',"&quot;")) end
+local xrstate = io.open("/tmp/ax5x/status")
+local xrstatus = xrstate and xrstate:read("*l") or "Остановлен"
+if xrstate then xrstate:close() end
+%>
+<section id="ax5x">
+<style>
+#ax5x{background:white;border-radius:10px;margin-bottom:16px;padding:26px 48px;color:#234;font:15px/1.5 Arial}
+#ax5x h2{color:#147acc;font:24px Arial;margin-bottom:12px}
+#ax5x select,#ax5x textarea{border:1px solid #b5c9da;border-radius:5px;padding:9px;margin:6px 12px 12px 0;max-width:480px}
+#ax5x textarea{width:95%;display:block}
+#ax5clients{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#ax5x button{background:#147acc;color:white;border:0;border-radius:5px;padding:10px 24px;cursor:pointer}
+#ax5x input{vertical-align:middle;margin-right:8px}
+</style>
+<h2>Xray · VLESS</h2>
+<p>Состояние при открытии страницы — <%=xrhtml(xrstatus)%></p>
+<% if xrsaved~=nil then %><p><%=xrsaved and "Настройки сохранены. Обновите страницу через 15 секунд." or "Проверьте сервер, список устройств и домены."%></p><% end %>
+<p>Только IPv4 TCP 80/443. Остальной трафик идёт напрямую, включая DNS, IPv6 и QUIC. При остановке модуля подключение прямое.</p>
+<form method="post" id="ax5form">
+<input type="hidden" name="ax5token" value="<%=xrhtml(xrtoken)%>">
+<input type="hidden" name="ax5policy" id="ax5policy">
+<select id="ax5mode" aria-label="Режим">
+<option value="off">Выключено</option>
+<option value="domains">Только указанные домены</option>
+<option value="web">Весь веб-трафик TCP 80/443</option>
+</select>
+<select id="ax5node" aria-label="Сервер">
+<option value="">Выберите сервер</option>
+<% for i,n in ipairs(xrnodes) do %><option value="<%=xrhtml(n.key)%>" <% if n.key==xrcfg.key then %>selected<% end %>><%=i%> · <%=xrhtml(n.label)%></option><% end %>
+</select>
+<label id="ax5domains">Домены с поддоменами, по одному в строке
+<textarea rows="3" placeholder="example.org"><%=xrhtml(xrcfg.domains or "")%></textarea></label>
+<strong>Устройства через Xray</strong>
+<div id="ax5clients" data-selected="<%=xrhtml(table.concat(xrcfg.macs or {},','))%>"></div>
+<p id="ax5note">Загрузка списка устройств…</p>
+<button type="submit">Применить</button>
+</form>
+<script>
+(function(){
+const form=document.getElementById('ax5form'), mode=document.getElementById('ax5mode'),
+node=document.getElementById('ax5node'), domains=document.getElementById('ax5domains'),
+list=document.getElementById('ax5clients'), note=document.getElementById('ax5note');
+const saved=new Set(list.dataset.selected.split(',').filter(Boolean)), clients=new Map();
+mode.value='<%=xrhtml(xrcfg.mode)%>';
+mode.onchange=()=>{domains.style.display=mode.value==='domains'?'block':'none'};
+mode.onchange();
+function add(mac,name){
+  if(!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac)||clients.has(mac))return;
+  const label=document.createElement('label'), box=document.createElement('input');
+  box.type='checkbox';box.checked=saved.has(mac);clients.set(mac,box);
+  label.append(box,document.createTextNode((name && name!==mac?name+' · ':'')+mac));list.append(label);
+}
+fetch('<%=luci.dispatcher.build_url("api","misystem","devicelist")%>',{credentials:'same-origin'})
+.then(r=>r.json()).then(data=>{
+ if(data.code!==0||!Array.isArray(data.list))throw Error();
+ data.list.forEach(d=>add(String(d.mac).toUpperCase(),d.name));
+ note.textContent='Неотмеченные устройства работают напрямую.';
+}).catch(()=>{note.textContent='Список недоступен. Показаны сохранённые адреса.'})
+.then(()=>saved.forEach(mac=>add(mac,'Нет в сети')));
+form.onsubmit=e=>{
+ const macs=Array.from(clients.keys()).filter(m=>clients.get(m).checked);
+ const text=domains.querySelector('textarea').value.trim();
+ if(mode.value!=='off'&&(!node.value||!macs.length||(mode.value==='domains'&&!text))){
+   e.preventDefault();note.textContent='Выберите сервер, устройства и заполните домены для режима по списку.';return;
+ }
+ document.getElementById('ax5policy').value=JSON.stringify({mode:mode.value,key:node.value,macs,domains:text});
+};
+})();
+</script>
+</section>
